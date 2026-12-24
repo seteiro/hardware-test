@@ -1,0 +1,114 @@
+{
+  "title_en": "One PCB, three design runs",
+  "title_zh": "三模型 PCB 设计延时对比",
+  "subtitle": "Same brief · Independent runs · Design review out of 100",
+  "board_tag": "BOARD REV A",
+  "board_subtag": "KICAD · 4 LAYERS",
+  "footer_left": "Activity inferred from logs · Routing order reconstructed from final KiCad boards",
+  "footer_intro_right": "Estimated times above · Logged time in replay",
+  "footer_replay_right": "Long gaps removed · Spend scaled to supplied totals",
+  "repo_label": "",
+  "repo_url": "",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "intro_seconds": 5.0,
+    "replay_seconds": 43.0,
+    "outro_seconds": 8.0,
+    "crf": 14,
+    "ffmpeg_bin": "ffmpeg",
+    "ffprobe_bin": "ffprobe"
+  },
+  "logs": {
+    "max_gap_seconds": 600,
+    "usage_jsonl": null
+  },
+  "privacy": {
+    "allow_literals": [],
+    "extra_deny_patterns": []
+  },
+  "models": [
+    {
+      "id": "model_a",
+      "name": "Model A",
+      "short_name": "Model A",
+      "effort_badge": "MAX",
+      "accent_color": "059669",
+      "dark_color": "047651",
+      "geometry_json": "board_0.json",
+      "hero_png": "model_a/top.png",
+      "session_logs": [
+        "model_a/session.jsonl"
+      ],
+      "cost_usd": 1.2,
+      "cost_cny": 8.64,
+      "est_time": "1h 30m",
+      "score": 89,
+      "raw_score": 96.5,
+      "finished_ok": true,
+      "status_badge": "FINISHED  ·  0 DRC",
+      "summary_note": "Clean routing, minor silkscreen polish needed",
+      "sparkline_metric": "violations",
+      "diff_pair_nets": [
+        "D+",
+        "D-"
+      ],
+      "milestones": []
+    },
+    {
+      "id": "model_b",
+      "name": "Model B",
+      "short_name": "Model B",
+      "effort_badge": "MAX",
+      "accent_color": "D97706",
+      "dark_color": "AC5303",
+      "geometry_json": "board_1.json",
+      "hero_png": "model_b/top.png",
+      "session_logs": [
+        "model_b/session.jsonl"
+      ],
+      "cost_usd": 5.4,
+      "cost_cny": 38.88,
+      "est_time": "3h 30m",
+      "score": 72,
+      "raw_score": 88.0,
+      "finished_ok": true,
+      "status_badge": "FINISHED  ·  0 DRC (WARN)",
+      "summary_note": "ESD stub and via-in-pad clearance concerns",
+      "sparkline_metric": "violations",
+      "diff_pair_nets": [
+        "D+",
+        "D-"
+      ],
+      "milestones": []
+    },
+    {
+      "id": "model_c",
+      "name": "Model C",
+      "short_name": "Model C",
+      "effort_badge": "MAX",
+      "accent_color": "DC2626",
+      "dark_color": "C02222",
+      "geometry_json": "board_2.json",
+      "hero_png": "model_c/top.png",
+      "session_logs": [
+        "model_c/session.jsonl"
+      ],
+      "cost_usd": 8.9,
+      "cost_cny": 64.08,
+      "est_time": "9h 00m",
+      "score": 58,
+      "raw_score": 68.0,
+      "finished_ok": false,
+      "status_badge": "STOPPED  ·  6 UNCONNECTED",
+      "summary_note": "Open power pins left after repeated retries",
+      "sparkline_metric": "unconnected",
+      "diff_pair_nets": [
+        "D+",
+        "D-"
+      ],
+      "milestones": []
+    }
+  ]
+}

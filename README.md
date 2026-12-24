@@ -9,5 +9,10 @@
 | 分类 | 项目 | 说明 |
 | :--- | :--- | :--- |
 | `pcb/` | [01-usb2hs-hub-4layer](./pcb/01-usb2hs-hub-4layer/) | 四层自供电双口 USB 2.0 High-Speed 集线器（HUB-2HS Rev A，KiCad 10） |
+| `skills/` | [pcb-timelapse](./skills/pcb-timelapse/) | AI 硬件/PCB 评测多列全程延时对比视频生成 Skill（编辑部数据新闻风） |
 
-> 后续新增的其他硬件方向测试（如 PCB、结构/CAD、FPGA、嵌入式等）将按顶层大类目录持续归档。
+> 后续新增的硬件评测工程（PCB、结构/CAD、FPGA、嵌入式等）与开源评测工具 Skill 将按顶层目录持续归档。
+
+## License
+
+[MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)
