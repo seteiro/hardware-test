@@ -1,8 +1,16 @@
 # PCB Timelapse
 
-感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享这段多列编程延时视频，感谢原制作者 **[@Michaelskywal](https://x.com/Michaelskywal)** 用同步画面呈现不同模型解决同一问题的过程。这个 Skill 将这一创意带到 KiCad，让观众同时看到代码、板卡、检查结果和费用的变化。
+感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享这段多列编程延时视频，特别感谢原制作者 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 用同步画面呈现不同模型解决同一问题的过程。这个 Skill 将这一创意带到 KiCad，让观众同时看到代码、板卡、检查结果和费用的变化。
 
-工具链在本地无头运行。两列时每张卡片宽 900 像素，三列时宽 600 像素。输出为 1920 × 1080、30 fps 的 MP4，包含 H.264 High 画面和 48 kHz 立体声 AAC 交互音效，无配乐。给 Agent 的英文操作说明见 [SKILL.md](./SKILL.md)。
+工具链在本地无头运行。输出为 1920 × 1080、30 fps 的 MP4，包含 H.264 High 画面和 48 kHz 立体声 AAC 交互音效，无配乐。给 Agent 的英文操作说明见 [SKILL.md](./SKILL.md)。
+
+配置中 `models` 的条目数自动决定版式。所有版式都可通过顶层 `"show_price": false` 隐藏费用。
+
+| 模型数 | 画面 | 配置模板 |
+| --- | --- | --- |
+| 1 | 1836 像素宽的单卡。左侧逐步重建板框、内开孔、封装、走线、过孔与铺铜，完工时淡入顶视图。右侧显示滚动代码、检查趋势、板卡参数和状态。底部单行时间轴标出里程碑 | [单列宽屏](./config.1col.example.json) |
+| 2 | 两张 900 像素宽的卡片，共用时间轴 | [对比模板](./config.example.json) 保留前两项 |
+| 3 | 三张 600 像素宽的卡片，共用时间轴 | [对比模板](./config.example.json) 保留三项 |
 
 **如何解读画面**　日志提供时间、代码片段与检查读数。程序按相邻消息推断模型和工具的活动区间，按各模型的完工时间调整播放速度。板框、封装、焊盘、走线、过孔及各层铺铜来自最终板卡，展示顺序为重建。快照监听器单独保存历史文件，当前渲染器不会自动回放这些快照。
 
@@ -14,7 +22,7 @@
 python3 -m pip install -r requirements.txt
 "$KICAD_PYTHON" -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
 mkdir -p work
-cp config.example.json work/config.json
+cp config.1col.example.json work/config.json
 ```
 
 还需提供支持 libx264 和 AAC 的 FFmpeg 及 ffprobe。默认从 PATH 查找，也可在配置里指定可执行文件。字体按字符回退，优先使用 Helvetica Neue、Avenir Next、Menlo 和 PingFang SC。缺少中文字形时可安装 Noto Sans CJK SC。遇到系统无法显示的字符时脚本会停止并提示字符编码。
@@ -23,7 +31,7 @@ cp config.example.json work/config.json
 
 ## 准备每列输入
 
-默认模板使用 `work/model_a`、`work/model_b` 和 `work/model_c`。各目录内准备已保存铺铜的 `board.kicad_pcb` 与时间戳日志 `session.jsonl`。双列时删去模板中最后一个模型，并改写标题、说明和命令中的模型列表。配置里的费用、用时、评分、状态和审阅意见都是示例，请按实际评测替换。
+上面的命令采用单列模板，只需准备 `work/model_a`。双列和三列请改用 `cp config.example.json work/config.json`，按列数准备 `work/model_a`、`work/model_b` 和可选的 `work/model_c`。各目录内放置已保存铺铜的 `board.kicad_pcb` 与时间戳日志 `session.jsonl`。配置里的标题、费用、用时、评分、状态和审阅意见都是示例，请按实际评测替换。
 
 可选的快照监听器能在板卡首次出现后开始记录。以下命令常驻运行，可交给后台进程管理器。按 Ctrl-C 停止。每个不同的 SHA-256 保存一份带 UTC 时间戳的原件，内容回退或重启后也会去重。
 
@@ -31,11 +39,11 @@ cp config.example.json work/config.json
 python3 scripts/watch_pcb.py --pcb work/model_a/board.kicad_pcb --out work/model_a/snapshots --interval 10
 ```
 
-导出透明 PNG、DRC 报告和几何。下例按配置顺序生成 `board_0.json` 至 `board_2.json`。已有透明 PNG 时可跳过渲染命令。若不需要最终 DRC 数量，省略 DRC 命令和 `--drc` 即可。
+导出透明 PNG、DRC 报告和几何。下例生成单列的 `board_0.json`。双列或三列时，在 `for` 行的 `model_a` 后按配置顺序添加 `model_b` 或 `model_b model_c`。已有透明 PNG 时可跳过渲染命令。若不需要最终 DRC 数量，省略 DRC 命令和 `--drc` 即可。
 
 ```bash
 i=0
-for model in model_a model_b model_c; do
+for model in model_a; do
   dir="work/$model"
   kicad-cli pcb render --side top --background transparent --width 1400 --height 1400 -o "$dir/top.png" "$dir/board.kicad_pcb"
   kicad-cli pcb drc --refill-zones --format json -o "$dir/drc.json" "$dir/board.kicad_pcb"
@@ -44,11 +52,13 @@ for model in model_a model_b model_c; do
 done
 ```
 
-板框必须闭合。提取器输出毫米坐标、`bbox`（最小 x、最小 y、最大 x、最大 y）、铜层数量和矢量几何。它只读取已保存在板卡中的填充多边形。DRC 命令中的重铺只影响报告，不会写回板卡。`--drc` 记录最终违规和未连接项数量，回放折线只使用日志里的实测读数。
+板框必须闭合。提取器输出毫米坐标、`bbox`（最小 x、最小 y、最大 x、最大 y）、铜层数量和矢量几何。它只读取已保存在板卡中的填充多边形。DRC 命令中的重铺只影响报告，不会写回板卡。`--drc` 记录最终违规和未连接项数量，回放折线只使用日志里的实测读数。单列开场和完工页优先显示报告中的最终数值。板卡参数为最终设计的统计值，走线按提取后的线段计数。
 
 ## 配置与日志
 
-从 [config.example.json](./config.example.json) 开始，保留两个或三个 `models` 条目。数组顺序决定画面从左到右的顺序。
+保留一至三个 `models` 条目。数组顺序决定画面从左到右的顺序。
+
+**费用开关**　顶层 `"show_price": false` 会关闭所有价格徽章、费用列和开场费用对比，也可在单个模型中设为 `false`。默认仅在模型同时提供 `cost_usd` 和 `cost_cny` 时显示，缺一项或为 `null` 就隐藏，数值 0 会正常显示。任一模型隐藏费用时，多列开场改用活动时间轴，保留其他模型各自的价格徽章。单列模板默认关闭费用，如需开启请将顶层开关改为 `true` 并补齐两个金额。自定义页脚为原样文字，关闭费用时请一并删去费用说明。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -57,7 +67,7 @@ done
 | `repo_label`、`repo_url` | 可选片尾链接。留空则继续显示回放页脚 |
 | `video` | `width`、`height`、`fps` 固定为 1920、1080、30。`intro_seconds` 和 `outro_seconds` 可为零，`replay_seconds` 为正数。总帧数四舍五入至最近整帧。`crf` 控制画质，`ffmpeg_bin`、`ffprobe_bin` 指定命令 |
 | `logs.max_gap_seconds` | 相邻有效消息间隔大于此值时移除整段，默认 600 秒。若移除后时长为零，请检查时间戳和阈值 |
-| `logs.usage_jsonl` | 可选的共享逐次账单文件，设为 `null` 时按模型活动时长平滑估算累计费用 |
+| `logs.usage_jsonl` | 可选的共享逐次账单文件，设为 `null` 时按模型活动时长平滑估算累计费用。全部隐藏费用时跳过读取 |
 | `privacy.extra_deny_patterns` | 按项目填写大小写不敏感的 Python 正则表达式，覆盖内部名称、域名、账号等 |
 | `privacy.allow_literals` | 仅放行整条完全相等的已审核公开字符串。带协议的公开网址需要单独列入 |
 
@@ -65,10 +75,10 @@ done
 
 | 字段 | 含义 |
 | --- | --- |
-| `id`、`name`、`short_name`、`effort_badge` | 唯一公开标识、列标题、时间轴简称、推理档位 |
+| `id`、`name`、`short_name`、`effort_badge` | 唯一公开标识、列标题、可选的多列时间轴简称、可选推理档位 |
 | `accent_color`、`dark_color` | 六位十六进制强调色和深色文字色 |
 | `geometry_json`、`hero_png`、`session_logs` | 几何、顶视图和一个或多个日志文件。多段按时间戳合并 |
-| `cost_usd`、`cost_cny` | 两个币种各自的非负最终费用，按相同占比展示，不自动换汇 |
+| `cost_usd`、`cost_cny` | 可选的美元、人民币非负最终费用，按相同占比展示，不自动换汇 |
 | `est_time`、`score`、`raw_score` | 可选预计时间、百分制评分、原始分。未设预计时间时开场显示压缩空闲后的日志时长 |
 | `finished_ok`、`status_badge`、`summary_note` | 完工或停止图标、状态文字和可选审阅说明 |
 | `sparkline_metric`、`diff_pair_nets` | 折线选择 `violations` 或 `unconnected`。高亮网络名须与 KiCad 完全一致 |
@@ -82,7 +92,7 @@ done
 {"timestamp":15,"role":"tool","content":"Found 3 violations\nFound 1 unconnected item"}
 ```
 
-逐次账单每行形如 `{"model_id":"model_a","timestamp":10,"cost_usd":0.04}`。只使用本次日志时间范围内匹配模型的正数增量，按各次金额占比缩放至配置总额。没有匹配记录时优先按模型活动时长插值，缺少模型活动时使用其他活动或总时长。`events.json` 的 `pricing` 标明 `usage` 或 `activity`。
+逐次账单每行形如 `{"model_id":"model_a","timestamp":10,"cost_usd":0.04}`。只使用本次日志时间范围内匹配模型的正数增量，按各次金额占比缩放至配置总额。没有匹配记录时优先按模型活动时长插值，缺少模型活动时使用其他活动或总时长。`events.json` 的 `pricing` 标明 `usage` 或 `activity`。隐藏费用的模型标记为 `hidden`，不写入金额和账单明细。
 
 ## 预览、编码与验收
 
@@ -93,9 +103,9 @@ python3 scripts/render_video.py --config work/config.json --workdir work --out w
 python3 scripts/verify_video.py --config work/config.json --workdir work --video work/timelapse.mp4
 ```
 
-预览参数使用视频秒数，需随片长调整。检查 `preview_*.png` 后再整片编码。更改配置或日志后重新解析。每部视频使用独立工作目录，保留同一轮生成的 `events.json`、`screen_text.json`、几何和成片，避免混用。
+预览参数使用视频秒数，需随片长调整。检查开场、回放和片尾的 `preview_*.png` 后再整片编码。单列重点检查代码换行、内开孔轮廓、里程碑和价格开关。验收会额外抽取铺铜帧 `qa/copper.png` 和淡入帧 `qa/dissolve.png`。更改配置或日志后重新解析。每部视频使用独立工作目录，保留同一轮生成的 `events.json`、`screen_text.json`、几何和成片，避免混用。
 
-也可单独查看几何、完工时点或合成立体声音效。`graphics.py` 与 `cards.py` 是绘图模块，所有脚本都支持 `--help`。
+也可单独查看几何、完工时点或合成立体声音效。`graphics.py`、`cards.py` 与 `wide.py` 是绘图模块，所有脚本都支持 `--help`。
 
 ```bash
 python3 scripts/board.py --geometry work/board_0.json --progress 1 --out work/board.png

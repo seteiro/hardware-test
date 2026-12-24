@@ -1,0 +1,49 @@
+{
+  "title_en": "PCB design replay",
+  "title_zh": "电路板设计回放",
+  "subtitle": "From board outline to final layout",
+  "board_tag": "BOARD REV A",
+  "board_subtag": "KICAD · TOP VIEW",
+  "show_price": false,
+  "footer_left": "Activity inferred from logs · Routing reconstructed from the final KiCad board",
+  "footer_intro_right": "Run overview",
+  "footer_replay_right": "Long gaps removed",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "intro_seconds": 5,
+    "replay_seconds": 43,
+    "outro_seconds": 8,
+    "crf": 14,
+    "ffmpeg_bin": "ffmpeg",
+    "ffprobe_bin": "ffprobe"
+  },
+  "logs": {
+    "max_gap_seconds": 600,
+    "usage_jsonl": null
+  },
+  "privacy": {
+    "allow_literals": [],
+    "extra_deny_patterns": []
+  },
+  "models": [
+    {
+      "id": "model_a",
+      "name": "Model A",
+      "effort_badge": "MAX",
+      "accent_color": "059669",
+      "dark_color": "047651",
+      "geometry_json": "board_0.json",
+      "hero_png": "model_a/top.png",
+      "session_logs": [
+        "model_a/session.jsonl"
+      ],
+      "finished_ok": true,
+      "status_badge": "FINISHED",
+      "sparkline_metric": "violations",
+      "diff_pair_nets": [],
+      "milestones": []
+    }
+  ]
+}

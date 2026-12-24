@@ -77,7 +77,7 @@ class Board:
         self.pours = [(i, polygon(p)) for i, group in geo["fill"] for p in group]
         self.layers = geo["layers"]
 
-    def draw(self, c, frame, progress, screen):
+    def draw(self, c, frame, progress, screen, clip_outline=False):
         x, y, w, h = frame
         scale = min((w-20)/self.width, (h-20)/self.height)
         px = 1/scale
@@ -89,6 +89,12 @@ class Board:
         for p in self.outline:
             c.drawPath(p, brush("FAFCFF"))
             c.drawPath(p, brush("627B96", 1, 1.65*px))
+        if clip_outline:
+            mask = S.Path()
+            mask.setFillType(S.PathFillType.kEvenOdd)
+            for p in self.outline:
+                mask.addPath(p)
+            c.clipPath(mask, doAntiAlias=True)
 
         fill = clamp((progress-.77)/.18)
         if fill:

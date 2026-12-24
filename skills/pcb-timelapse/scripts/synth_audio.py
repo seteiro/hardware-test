@@ -41,7 +41,7 @@ def synth(out, runs, clock):
         insert(when+.043, .063*hit, -pan)
 
     for i, run in enumerate(runs):
-        pan = .48*(2*i/(len(runs)-1)-1)
+        pan = 0 if len(runs) == 1 else .48*(2*i/(len(runs)-1)-1)
         tap(min(.08+.1*i, clock.intro*.55), pan, .065)
         impact(min(clock.stops[i], max(0, frames/SR-.045)), pan, i)
         previous = -1

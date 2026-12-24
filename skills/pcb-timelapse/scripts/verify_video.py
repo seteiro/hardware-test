@@ -75,6 +75,9 @@ def frames(ff, movie, clock, qa):
              "final": clock.end+clock.outro*.66}
     if clock.intro:
         times["opening"] = clock.intro*.5
+    if len(clock.stops) == 1:
+        times["copper"] = clock.video(.95*clock.total)
+        times["dissolve"] = sum(clock.dissolve())/2
     for i, end in enumerate(clock.stops):
         times[f"finish_{i}"] = end+min(.52, (clock.duration-end)*.55)
     result = {}
@@ -93,6 +96,7 @@ def frames(ff, movie, clock, qa):
 
 def verify(args, qa, report):
     cfg, _, clock = project(args)
+    report["columns"] = len(cfg["models"])
     report.update(privacy_scan(cfg, args.workdir))
     if report["sensitive_matches"]:
         report["failures"].append("privacy")

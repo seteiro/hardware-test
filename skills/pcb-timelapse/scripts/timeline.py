@@ -44,6 +44,13 @@ class Clock:
         self.windows = [(max(0, a-.12), min(1, a+.12)) for a in anchors]
         self.stops = [self.video(e["seconds"]) for e in events]
 
+    def dissolve(self):
+        """Place the single-board dissolve at completion, even with a short outro."""
+        last = (self.frames-1)/30
+        duration = min(.55, self.replay*.08)
+        start = max(self.intro, min(self.end, last-duration))
+        return start, min(last, start+duration)
+
     def video(self, seconds):
         x = clamp(seconds/self.total)
         focus = sum(ease((x-a)/(b-a)) for a, b in self.windows) / len(self.windows)
@@ -89,6 +96,8 @@ class Run:
         return row[2] if row and row[1] > at else "idle"
 
     def paid(self, at):
+        if not self.data["prices"]:
+            return []
         i = self.index_at("charges", at)
         amount = self.costs[i]
         if i:

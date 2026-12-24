@@ -139,9 +139,15 @@ def image(c, im, x, y, w, h):
         c.drawImageRect(im, rect(x, y, w, h), S.Paint(FilterQuality=S.kLow_FilterQuality))
 
 
-def hero_image(filename):
+def hero_image(filename, fit_silhouette=False):
     with Image.open(filename) as source:
         im = source.convert("RGBA")
+    if fit_silhouette:
+        # KiCad can include a broad, translucent floor shadow in the PNG. Keep it
+        # out of the fit so the solid outline registers with the vector drawing.
+        alpha = im.getchannel("A")
+        if alpha.getextrema()[1] == 255:
+            im.putalpha(alpha.point(lambda a: max(0, round((a-200)*255/55))))
     bounds = im.getchannel("A").getbbox()
     if not bounds:
         raise ValueError("Empty hero image")
@@ -149,7 +155,10 @@ def hero_image(filename):
     im.thumbnail((1500, 900), Image.Resampling.LANCZOS)
     pad = max(4, round(max(im.size)*.075))
     base = Image.new("RGBA", (im.width+pad*2, im.height+pad*2))
-    for offset, blur, opacity in ((.29, .31, .22), (.13, .10, .2), (.065, .015, .7)):
+    shadows = ((.29, .31, .22), (.13, .10, .2), (.065, .015, .7))
+    if fit_silhouette:
+        shadows = ((.12, .15, .18), (.045, .035, .24))
+    for offset, blur, opacity in shadows:
         shadow = Image.new("RGBA", base.size, (18, 43, 53, 0))
         mask = Image.new("L", base.size)
         mask.paste(im.getchannel("A"), (pad, pad+round(offset*pad)))
@@ -157,7 +166,8 @@ def hero_image(filename):
             lambda x: round(x*opacity)))
         base.alpha_composite(shadow)
     base.alpha_composite(im, (pad, pad))
-    return S.Image.fromarray(np.asarray(base))
+    result = S.Image.fromarray(np.asarray(base))
+    return (result, im.size) if fit_silhouette else result
 
 
 def hero(c, im, cx, cy, w, h):

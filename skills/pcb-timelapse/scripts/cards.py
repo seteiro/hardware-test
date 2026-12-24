@@ -1,4 +1,4 @@
-"""Render individual comparison columns. Use render_video.py to compose a frame."""
+"""Render PCB cards. Use render_video.py to compose a frame."""
 if __name__ == "__main__":
     import argparse
     argparse.ArgumentParser(description=__doc__).parse_args()
@@ -16,13 +16,19 @@ from timeline import clamp, ease, label
 class Card:
     def __init__(self, i, model, run, geo, clock, text):
         self.model, self.run, self.clock, self.text = model, run, clock, text
-        self.w = 1800 // len(clock.stops)
+        self.w = 1836 if len(clock.stops) == 1 else 1800 // len(clock.stops)
         self.left = 42 + i*(self.w + (36 if self.w == 900 else 18))
         self.stop = clock.stops[i]
         self.color, self.dark = model["accent_color"], model["dark_color"]
         self.score = f"{model['score']}/100" if model.get("score") is not None else "—"
         self.board = Board(geo, model)
-        self.hero = hero_image(model["hero_png"])
+        if len(clock.stops) == 1:
+            self.hero, self.hero_size = hero_image(model["hero_png"], fit_silhouette=True)
+        else:
+            self.hero = hero_image(model["hero_png"])
+        self.show_price = model["show_price"]
+        if self.show_price and not run.data["prices"]:
+            raise ValueError("Price settings changed. Run parse_logs again.")
 
     def shell(self, c):
         w, text, m = self.w, self.text, self.model
@@ -30,43 +36,51 @@ class Card:
         c.translate(self.left, 0)
         for pad in range(8, 0, -1):
             box(c, -pad*.6, 132-pad*.3, w+pad*1.2, 628+pad*.8, INK, 18+pad*.5, .005)
-        box(c, 0, 129, w, 628, WHITE, 18)
-        box(c, 0, 129, w, 628, RULE, 18, 1, 1.2)
+        top, height = (130, 630) if w == 1836 else (129, 628)
+        box(c, 0, top, w, height, WHITE, 18)
+        box(c, 0, top, w, height, RULE, 18, 1, 1.2)
         box(c, 20, 148, 5, 31, self.color, 2.5)
-        span = text(c, m["name"], 36, 172, 24, limit=w-325)
+        limit = w-325 if self.show_price else w-(135 if m.get("effort_badge") else 56)
+        span = text(c, m["name"], 36, 172, 24, limit=limit)
         if m.get("effort_badge"):
             x = 48+span
             box(c, x, 149, 62, 28, self.color, 7, .11)
             text(c, m["effort_badge"], x+31, 169, 15, self.dark, "a7", "c", 52)
         line(c, 1, 197, w-1, 197)
+        self.panels(c)
+        c.restore()
+
+    def grid(self, c, w, bottom):
         for x in range(18, w-14, 16):
-            for y in range(216, 604, 16):
+            for y in range(216, bottom-11, 16):
                 dot(c, x, y, .85, RULE)
         for x in (26, w-26):
-            for y in (222, 592):
+            for y in (222, bottom-23):
                 line(c, x-5, y, x+5, y, "A8B6C6", 1.3)
                 line(c, x, y-5, x, y+5, "A8B6C6", 1.3)
-        line(c, 1, 615, w-1, 615)
-        c.restore()
+
+    def panels(self, c):
+        self.grid(c, self.w, 615)
+        line(c, 1, 615, self.w-1, 615)
 
     def opening(self, c, t):
         zoom = .96+.04*ease(t/self.clock.intro)
         hero(c, self.hero, self.w/2, 405, (self.w-48)*zoom, 406*zoom)
         est = self.model.get("est_time")
-        cells = [(("EST. TIME", est) if est else ("LOGGED TIME", label(self.run.seconds))),
-                 ("COST", f"${self.run.data['prices'][0]:.2f}"), ("SCORE", self.score)]
-        step = self.w/3
+        cells = [("EST. TIME", est) if est else ("LOGGED TIME", label(self.run.seconds))]
+        if self.show_price:
+            cells.append(("COST", f"${self.run.data['prices'][0]:.2f}"))
+        cells.append(("SCORE", self.score))
+        step = self.w/len(cells)
         for i, (key, value) in enumerate(cells):
             x = step*(i+.5)
             if i:
                 line(c, step*i, 645, step*i, 725)
             self.text(c, key, x, 662, 17, GREY, "a7", "c")
-            self.text(c, value, x, 717, 38, self.dark if i == 2 else INK, "h7", "c", step-24)
+            self.text(c, value, x, 717, 38, self.dark if key == "SCORE" else INK, "h7", "c", step-24)
 
-    def finished(self, c, t):
+    def finished(self, c):
         w, m = self.w, self.model
-        zoom = .96+.04*ease((t-self.stop)/.45)
-        hero(c, self.hero, w/2, 405, (w-48)*zoom, 406*zoom)
         box(c, 17, 633, w-34, 55, self.color, 12, .095)
         dot(c, 44, 660, 12, self.color)
         if m.get("finished_ok"):
@@ -80,11 +94,11 @@ class Card:
         if m.get("raw_score") is not None:
             self.text(c, f"Raw {m['raw_score']:.2f}", w-23, 729, 18, GREY, "h5", "r", 112)
 
-    def code_line(self, c, row, y, alpha):
+    def code_line(self, c, row, y, alpha, size=17, continuation=False):
         self.text.capture(row)
-        size = min(17, 17*(self.w-78)/max(1, width(row, 17, "m4")))
+        size = min(size, size*(self.w-78)/max(1, width(row, size, "m4")))
         x = 50
-        self.text(c, "›", 31, y, 18, self.dark, "m7", "c", alpha=alpha)
+        self.text(c, "·" if continuation else "›", 31, y, 18, self.dark, "m7", "c", alpha=alpha)
         for chunk in re.findall(r"\w+|\W+", row):
             color = ("7749A0" if keyword.iskeyword(chunk) else
                      "137C70" if chunk.isnumeric() else
@@ -140,15 +154,21 @@ class Card:
     def active(self, c, t, at):
         progress = at/self.run.seconds
         blend = ease((progress-.17)/.08)
-        if blend < 1:
-            fade(c, 0, 198, self.w, 417, 1-blend)
+        if blend < .5:
+            fade(c, 0, 198, self.w, 417, 1-2*blend)
             self.roll(c, at, t, False)
             c.restore()
         if blend > 0:
             fade(c, 0, 198, self.w, 417, blend)
             self.board.draw(c, (25, 208, self.w-50, 290), progress, t)
+            c.restore()
+        if blend > .5:
+            fade(c, 0, 198, self.w, 417, 2*blend-1)
             self.roll(c, at, t, True)
             c.restore()
+        self.live_status(c, at, progress)
+
+    def live_status(self, c, at, progress):
         self.spark(c, at)
         event = self.run.latest("phases", at)
         stage = ("Tool activity" if progress < .2 else "Footprint placement" if progress < .38
@@ -156,14 +176,19 @@ class Card:
         caption = event[1] if event else ("Replay  ·  " + stage)
         self.text(c, caption, 22, 720, 26, limit=self.w-44)
 
+    def price(self, c, at):
+        if not self.show_price:
+            return
+        usd, cny = self.run.paid(at)
+        box(c, self.w-201, 142, 185, 42, INK, 21, .91)
+        box(c, self.w-201, 142, 185, 42, self.color, 21, 1, 1.65)
+        self.text(c, f"${usd:.2f} / ¥{cny:.2f}", self.w-108.5, 170, 18.5, WHITE, "m7", "c", 164)
+
     def draw(self, c, t, at):
         c.save()
         c.translate(self.left, 0)
         intro = t < self.clock.intro
-        usd, cny = self.run.paid(self.clock.total if intro else at)
-        box(c, self.w-201, 142, 185, 42, INK, 21, .91)
-        box(c, self.w-201, 142, 185, 42, self.color, 21, 1, 1.65)
-        self.text(c, f"${usd:.2f} / ¥{cny:.2f}", self.w-108.5, 170, 18.5, WHITE, "m7", "c", 164)
+        self.price(c, self.clock.total if intro else at)
         c.clipRect(rect(1, 198, self.w-2, 553))
         if intro:
             self.opening(c, t)
@@ -173,10 +198,21 @@ class Card:
             duration = min(.42, (self.clock.duration-self.stop)*.4)
             blend = ease((t-self.stop)/duration) if duration > 0 else 1
             if blend < 1:
-                fade(c, 0, 198, self.w, 553, 1-blend)
-                self.active(c, self.stop, self.run.seconds)
+                fade(c, 0, 198, self.w, 417, 1-blend)
+                self.board.draw(c, (25, 208, self.w-50, 290), 1, self.stop)
                 c.restore()
-            fade(c, 0, 198, self.w, 553, blend)
-            self.finished(c, t)
+            # Dissolve the images continuously, but never superimpose two sets of captions.
+            if blend < .5:
+                fade(c, 0, 498, self.w, 253, 1-2*blend)
+                self.roll(c, self.run.seconds, self.stop, True)
+                self.live_status(c, self.run.seconds, 1)
+                c.restore()
+            fade(c, 0, 198, self.w, 417, blend)
+            zoom = .96+.04*ease((t-self.stop)/.45)
+            hero(c, self.hero, self.w/2, 405, (self.w-48)*zoom, 406*zoom)
             c.restore()
+            if blend > .5:
+                fade(c, 0, 615, self.w, 136, 2*blend-1)
+                self.finished(c)
+                c.restore()
         c.restore()

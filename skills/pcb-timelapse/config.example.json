@@ -4,6 +4,7 @@
   "subtitle": "Same brief · Independent runs · Design review out of 100",
   "board_tag": "BOARD REV A",
   "board_subtag": "KICAD · 4 LAYERS",
+  "show_price": true,
   "footer_left": "Activity inferred from logs · Routing order reconstructed from final KiCad boards",
   "footer_intro_right": "Estimated times above · Logged time in replay",
   "footer_replay_right": "Long gaps removed · Spend scaled to supplied totals",

@@ -73,8 +73,10 @@ def config_at(path):
         if video.setdefault(key, val) != val:
             raise ValueError(f"{key} must be {val}")
     models = cfg["models"]
-    if len(models) not in (2, 3) or len({m["id"] for m in models}) != len(models):
-        raise ValueError("Provide two or three models with distinct ids")
+    if len(models) not in (1, 2, 3) or len({m["id"] for m in models}) != len(models):
+        raise ValueError("Provide one, two or three models with distinct ids")
+    if any(not isinstance(item.get("show_price", True), bool) for item in [cfg, *models]):
+        raise ValueError("show_price must be a boolean")
     cfg.setdefault("logs", {}).setdefault("max_gap_seconds", 600)
     for model in models:
         for key in ("geometry_json", "hero_png"):
@@ -82,8 +84,11 @@ def config_at(path):
         model["session_logs"] = [base / f for f in model["session_logs"]]
         if model.get("sparkline_metric", "violations") not in ("violations", "unconnected"):
             raise ValueError("Select violations or unconnected")
-        for key in ("cost_usd", "cost_cny"):
-            if not math.isfinite(model[key]) or model[key] < 0:
+        costs = [model.get(key) for key in ("cost_usd", "cost_cny")]
+        model["show_price"] = (cfg.get("show_price", True) and model.get("show_price", True)
+                               and None not in costs)
+        if model["show_price"]:
+            if not all(math.isfinite(value) and value >= 0 for value in costs):
                 raise ValueError("Costs must be finite and nonnegative")
         for key in ("accent_color", "dark_color"):
             model[key] = model[key].lstrip("#")
@@ -262,6 +267,14 @@ def build(model, settings, privacy, usage):
     if seconds <= 0:
         raise ValueError("No elapsed time remains. Check timestamps and max_gap_seconds.")
 
+    milestones = sorted(model.get("milestones", []))
+    if any(not 0 <= t <= seconds or not isinstance(label, str) for t, label in milestones):
+        raise ValueError("Milestones use compressed seconds and public captions")
+    event = dict(id=model["id"], seconds=seconds, removed_seconds=removed, activity=activity,
+                 snippets=snippets, checks=checks, phases=milestones)
+    if not model["show_price"]:
+        return dict(event, charges=[], pricing="hidden", prices=[])
+
     def relative(t):
         i = bisect.bisect_right(wall, t)
         if i == 0 or i == len(wall):
@@ -285,12 +298,7 @@ def build(model, settings, privacy, usage):
     else:
         weights = [(a, b, b-a) for a, b, mode in activity if mode == "model"]
         weights = weights or [(a, b, b-a) for a, b, _ in activity] or [(0, seconds, seconds)]
-    milestones = sorted(model.get("milestones", []))
-    if any(not 0 <= t <= seconds or not isinstance(label, str) for t, label in milestones):
-        raise ValueError("Milestones use compressed seconds and public captions")
-    return dict(id=model["id"], seconds=seconds, removed_seconds=removed, activity=activity,
-                snippets=snippets, checks=checks, phases=milestones, charges=weights,
-                pricing=source, prices=[model["cost_usd"], model["cost_cny"]])
+    return dict(event, charges=weights, pricing=source, prices=[model["cost_usd"], model["cost_cny"]])
 
 
 def main():
@@ -298,7 +306,7 @@ def main():
     cfg = config_at(args.config)
     privacy = Privacy(cfg)
     usage = cfg["logs"].get("usage_jsonl")
-    receipts = list(rows(usage)) if usage else []
+    receipts = list(rows(usage)) if usage and any(m["show_price"] for m in cfg["models"]) else []
     events = [build(model, cfg["logs"], privacy, receipts) for model in cfg["models"]]
     privacy.check(events)
     save(args.workdir / "events.json", events)
