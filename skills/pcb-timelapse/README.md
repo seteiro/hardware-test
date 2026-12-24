@@ -1,5 +1,52 @@
 # PCB Timelapse
 
+**[English](#english) · [中文完整指南](#中文完整指南)**
+
+---
+
+## English
+
+Special thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that showed different models solving the same problem on a shared timeline, and to **岛岛** (X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing it. This skill brings that visual format to **KiCad PCB design**, displaying synchronized code excerpts, reconstructed copper routing, DRC convergence, and optional spending side by side.
+
+The toolchain runs locally and headlessly, outputting **1920 × 1080 @ 30 fps** MP4 (`H.264 High`, `yuv420p`, `+faststart`, `48 kHz` stereo AAC interface sound effects, no background music). For agent-oriented instructions, see [SKILL.md](./SKILL.md).
+
+### Supported Layouts
+
+The number of entries in `models` automatically selects the layout. Set top-level `"show_price": false` to hide cost badges and columns in any layout.
+
+| Models | Layout | Example Config |
+| --- | --- | --- |
+| 1 | 1836 px widescreen single card: live board reconstruction (outline, cutouts, footprints, tracks, vias, copper fills -> top render) on the left; redacted code feed, DRC sparkline, and board stats on the right | [config.1col.example.json](./config.1col.example.json) |
+| 2 | Two 900 px side-by-side cards on a shared timeline | [config.example.json](./config.example.json) (keep 2 entries) |
+| 3 | Three 600 px side-by-side cards on a shared timeline | [config.example.json](./config.example.json) (keep 3 entries) |
+
+### Quickstart
+
+Requirements: Python 3.9+, `pip install -r requirements.txt`, FFmpeg/ffprobe with `libx264` & AAC, and KiCad 10 (`kicad-cli` + `KICAD_PYTHON` with `pcbnew`). Keep `work/` in a private folder outside the git repo.
+
+```bash
+python3 -m pip install -r requirements.txt
+mkdir -p work/model_a
+cp config.1col.example.json work/config.json   # or config.example.json for 2–3 models
+
+# 1. Export top render, DRC report, and vector geometry from KiCad 10
+kicad-cli pcb render --side top --background transparent --width 1400 --height 1400 -o work/model_a/top.png work/model_a/board.kicad_pcb
+kicad-cli pcb drc --refill-zones --format json -o work/model_a/drc.json work/model_a/board.kicad_pcb
+"$KICAD_PYTHON" scripts/extract_geometry.py --pcb work/model_a/board.kicad_pcb --drc work/model_a/drc.json --out work/board_0.json
+
+# 2. Parse logs, inspect preview frames, encode, and run automated privacy/encoding QA
+python3 scripts/parse_logs.py --config work/config.json --workdir work
+python3 scripts/render_video.py --config work/config.json --workdir work --preview 2,9,24,52
+python3 scripts/render_video.py --config work/config.json --workdir work --out work/timelapse.mp4
+python3 scripts/verify_video.py --config work/config.json --workdir work --video work/timelapse.mp4
+```
+
+**How to read the output**: Timestamps, code excerpts, and DRC readings come from real agent session JSONL logs (Pi, Codex, standard `tool_use`/`tool_result`, or generic `role`/`content`). Copper tracks, vias, footprints, and zone fills are extracted from the final KiCad board and reconstructed progressively; `watch_pcb.py` is included to archive private timestamped snapshots during live runs. `verify_video.py` enforces encoding specs, audio headroom (`−25` to `0 dBFS`), and zero sensitive text matches before publication.
+
+---
+
+## 中文完整指南
+
 感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享这段多列编程延时视频，特别感谢原制作者 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 用同步画面呈现不同模型解决同一问题的过程。这个 Skill 将这一创意带到 KiCad，让观众同时看到代码、板卡、检查结果和费用的变化。
 
 工具链在本地无头运行。输出为 1920 × 1080、30 fps 的 MP4，包含 H.264 High 画面和 48 kHz 立体声 AAC 交互音效，无配乐。给 Agent 的英文操作说明见 [SKILL.md](./SKILL.md)。

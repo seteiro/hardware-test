@@ -1,10 +1,38 @@
 # seteiro's hardware test
 
-个人 AI 硬件 / PCB 实测原始工程文件归档。
+**[English](#english) · [中文](#中文)**
+
+---
+
+## English
+
+An open archive of AI-designed hardware / PCB benchmark submissions and evaluation skills.
+
+Every PCB submission in this repository is independently generated from the same prompt at maximum reasoning effort (`MAX`, without external PCB skills), complete with original KiCad project/board files and front/back 3D renders so anyone can open, inspect, and re-verify them directly in KiCad.
+
+### Directory Structure
+
+| Category | Project | Description |
+| :--- | :--- | :--- |
+| `pcb/` | [01-usb2hs-hub-4layer](./pcb/01-usb2hs-hub-4layer/) | Self-powered dual-port USB 2.0 High-Speed 4-layer hub (`HUB-2HS Rev A`, KiCad 10) |
+| `skills/` | [pcb-timelapse](./skills/pcb-timelapse/) | Agent skill & headless toolchain for 1-, 2-, and 3-column KiCad PCB design timelapse videos (editorial data-journalism style) |
+
+> Future hardware benchmark projects (PCB, CAD, FPGA, embedded, etc.) and open evaluation skills will continue to be archived under top-level directories.
+
+### Acknowledgements
+
+- Huge thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse format that inspired the `pcb-timelapse` skill.
+- Thanks to **岛岛** (X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing the original video.
+
+---
+
+## 中文
+
+个人 AI 硬件 / PCB 实测原始工程文件与开源评测工具归档。
 
 本仓库收录各模型在统一题面与最高推理档位（MAX、无外部 PCB Skill）下独立生成的原始工程文件与正反面渲染图，欢迎直接下载进 KiCad 自行审阅与复验。
 
-## 目录分类
+### 目录分类
 
 | 分类 | 项目 | 说明 |
 | :--- | :--- | :--- |
@@ -13,10 +41,12 @@
 
 > 后续新增的硬件评测工程（PCB、结构/CAD、FPGA、嵌入式等）与开源评测工具 Skill 将按顶层目录持续归档。
 
-## 致谢
+### 致谢
 
-- 感谢 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 原创的多列编程延时呈现创意，启发了 `pcb-timelapse` Skill 的诞生。
+- 特别感谢 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 原创的多列编程延时呈现创意，启发了 `pcb-timelapse` Skill 的诞生。
 - 感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享原视频。
+
+---
 
 ## License
 
