@@ -50,4 +50,4 @@ Require a successful exit and `qa/verification.json` with `ok` true and `sensiti
 
 ## Acknowledgements
 
-Thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95), X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that inspired this PCB comparison, and to 岛岛 ([@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing the video.
+Thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95), X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that inspired this PCB comparison, and to 岛岛 (GitHub: [@lychees](https://github.com/lychees), X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing the video.

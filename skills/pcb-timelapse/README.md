@@ -6,7 +6,7 @@
 
 ## English
 
-Special thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that showed different models solving the same problem on a shared timeline, and to **岛岛** (X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing it. This skill brings that visual format to **KiCad PCB design**, displaying synchronized code excerpts, reconstructed copper routing, DRC convergence, and optional spending side by side.
+Special thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that showed different models solving the same problem on a shared timeline, and to **岛岛** (GitHub: [@lychees](https://github.com/lychees) · X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing it. This skill brings that visual format to **KiCad PCB design**, displaying synchronized code excerpts, reconstructed copper routing, DRC convergence, and optional spending side by side.
 
 The toolchain runs locally and headlessly, outputting **1920 × 1080 @ 30 fps** MP4 (`H.264 High`, `yuv420p`, `+faststart`, `48 kHz` stereo AAC interface sound effects, no background music). For agent-oriented instructions, see [SKILL.md](./SKILL.md).
 
@@ -47,7 +47,7 @@ python3 scripts/verify_video.py --config work/config.json --workdir work --video
 
 ## 中文完整指南
 
-感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享这段多列编程延时视频，特别感谢原制作者 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 用同步画面呈现不同模型解决同一问题的过程。这个 Skill 将这一创意带到 KiCad，让观众同时看到代码、板卡、检查结果和费用的变化。
+感谢 **岛岛（GitHub: [@lychees](https://github.com/lychees) · X: [@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享这段多列编程延时视频，特别感谢原制作者 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 用同步画面呈现不同模型解决同一问题的过程。这个 Skill 将这一创意带到 KiCad，让观众同时看到代码、板卡、检查结果和费用的变化。
 
 工具链在本地无头运行。输出为 1920 × 1080、30 fps 的 MP4，包含 H.264 High 画面和 48 kHz 立体声 AAC 交互音效，无配乐。给 Agent 的英文操作说明见 [SKILL.md](./SKILL.md)。
 

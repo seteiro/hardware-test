@@ -6,7 +6,7 @@
 
 ## English
 
-Special thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that inspired this format, and to **岛岛** (X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing it. Seeing multiple coding runs play side by side on a shared timeline inspired us to bring the same presentation to KiCad PCB design benchmarks.
+Special thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse that inspired this format, and to **岛岛** (GitHub: [@lychees](https://github.com/lychees) · X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing it. Seeing multiple coding runs play side by side on a shared timeline inspired us to bring the same presentation to KiCad PCB design benchmarks.
 
 ### PCB Design Timelapse & Side-by-Side Comparison
 
@@ -25,7 +25,7 @@ Special thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgw
 
 ## 中文
 
-感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享多列编程延时视频，也特别感谢原视频制作者 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）**。原作让人能在同一时间轴上比较几种编程过程，启发我们把这种呈现方式用到 PCB 设计评测中。
+感谢 **岛岛（GitHub: [@lychees](https://github.com/lychees) · X: [@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享多列编程延时视频，也特别感谢原视频制作者 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）**。原作让人能在同一时间轴上比较几种编程过程，启发我们把这种呈现方式用到 PCB 设计评测中。
 
 ### PCB 设计延时回放与对比
 

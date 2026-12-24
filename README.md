@@ -22,7 +22,7 @@ Every PCB submission in this repository is independently generated from the same
 ### Acknowledgements
 
 - Huge thanks to **Michael W.** (GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)) for creating the original multi-column coding timelapse format that inspired the `pcb-timelapse` skill.
-- Thanks to **岛岛** (X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing the original video.
+- Thanks to **岛岛** (GitHub: [@lychees](https://github.com/lychees) · X: [@MinakoOikawa](https://x.com/MinakoOikawa)) for sharing the original video.
 
 ---
 
@@ -44,7 +44,7 @@ Every PCB submission in this repository is independently generated from the same
 ### 致谢
 
 - 特别感谢 **Michael W.（GitHub: [@mgwalkerjr95](https://github.com/mgwalkerjr95) · X: [@Michaelskywal](https://x.com/Michaelskywal)）** 原创的多列编程延时呈现创意，启发了 `pcb-timelapse` Skill 的诞生。
-- 感谢 **岛岛（[@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享原视频。
+- 感谢 **岛岛（GitHub: [@lychees](https://github.com/lychees) · X: [@MinakoOikawa](https://x.com/MinakoOikawa)）** 分享原视频。
 
 ---
 
