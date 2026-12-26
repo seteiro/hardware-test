@@ -1,0 +1,81 @@
+{
+  "standalone_drc": {
+    "kicad": "10.0.6",
+    "date": "2026-12-24T21:57:13",
+    "initial_files": [
+      "xmas_pelican_bike_light.kicad_pcb"
+    ],
+    "command": "kicad-cli pcb drc --refill-zones --save-board --severity-all --all-track-errors --format json --exit-code-violations -o drc.json xmas_pelican_bike_light.kicad_pcb",
+    "exit_code": 0,
+    "violations": 0,
+    "warnings": 0,
+    "exclusions": 0,
+    "unconnected_items": 0,
+    "sha256": "ae9b7a37fe3697aa473cb5cae393d8e9bfb90ea77be3e3f854efc409a13d0d80"
+  },
+  "board": {
+    "footprints": 23,
+    "pads": 67,
+    "nets": 17,
+    "verified_netlist": {
+      "GND": "J1.A12 J1.B12 J1.SH J1.SH J1.SH J1.SH R1.2 R2.2 R3.2 C1.2 C2.2 C3.2 R5.2 R6.2 U1.7",
+      "+5V": "J1.A9 J1.B9 C1.1 C2.1 U1.14 Q1.2 LDR1.1 R7.2 R8.2 R9.2 R10.2",
+      "CC1": "J1.A5 R1.1",
+      "CC2": "J1.B5 R2.1",
+      "SUN_NODE": "LDR1.2 R3.1 U1.1 U1.2",
+      "NIGHT_EN": "U1.3 U1.4 U1.5 U1.9 U1.12",
+      "NIGHT_EN_N": "U1.6 Q1.1",
+      "LAMP_5V": "Q1.3 D1.2 D2.2",
+      "D1_K": "D1.1 R5.1",
+      "D2_K": "D2.1 R6.1",
+      "RC_OSC": "U1.10 R4.2 C3.1",
+      "OSC_A": "U1.8 U1.13 R4.1 D3.1 D5.1",
+      "OSC_B": "U1.11 D4.1 D6.1",
+      "D3_A": "D3.2 R7.1",
+      "D4_A": "D4.2 R8.1",
+      "D5_A": "D5.2 R9.1",
+      "D6_A": "D6.2 R10.1"
+    },
+    "tracks": 154,
+    "vias": 12,
+    "gold_openings_over_ground": 45,
+    "connected_outline": true,
+    "wheel_windows": 10,
+    "window_corner_mm": 1.9,
+    "spoke_mm": 3.4,
+    "rim_mm": 3.4,
+    "connected_after_1_3mm_inset": true,
+    "lanyard_to_outer_edge_mm": 3.061,
+    "lanyard_copper_gap_gt_mm": 1.5,
+    "clear_usb_width_mm": 16
+  },
+  "models": {
+    "glb_bytes": 5203876,
+    "body_refs": [
+      "LDR1",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "J1",
+      "R1",
+      "R2",
+      "C1",
+      "U1",
+      "Q1",
+      "C2",
+      "R3",
+      "R4",
+      "C3",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10"
+    ],
+    "mesh_count": 31
+  }
+}

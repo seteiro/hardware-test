@@ -15,6 +15,7 @@ Every PCB submission in this repository is independently generated from the same
 | Category | Project | Description |
 | :--- | :--- | :--- |
 | `pcb/` | [01-usb2hs-hub-4layer](./pcb/01-usb2hs-hub-4layer/) | Self-powered dual-port USB 2.0 High-Speed 4-layer hub (`HUB-2HS Rev A`, KiCad 10) |
+| `pcb/` | [02-xmas-pelican-bike-light](./pcb/02-xmas-pelican-bike-light/) | 2-layer ENIG art PCB ornament with USB-C, LDR light sensor & 6-LED holiday flasher (`DRC 0/0`, KiCad 10 + 3D GLB) |
 | `skills/` | [pcb-timelapse](./skills/pcb-timelapse/) | Agent skill & headless toolchain for 1-, 2-, and 3-column KiCad PCB design timelapse videos (editorial data-journalism style) |
 
 > Future hardware benchmark projects (PCB, CAD, FPGA, embedded, etc.) and open evaluation skills will continue to be archived under top-level directories.
@@ -37,6 +38,7 @@ Every PCB submission in this repository is independently generated from the same
 | 分类 | 项目 | 说明 |
 | :--- | :--- | :--- |
 | `pcb/` | [01-usb2hs-hub-4layer](./pcb/01-usb2hs-hub-4layer/) | 四层自供电双口 USB 2.0 High-Speed 集线器（HUB-2HS Rev A，KiCad 10） |
+| `pcb/` | [02-xmas-pelican-bike-light](./pcb/02-xmas-pelican-bike-light/) | 圣诞鹈鹕夜骑彩灯双层沉金艺术 PCB（USB-C + 光敏开关 + 6 LED 交替闪烁，KiCad 10 零违规 DRC + 完整制造文件与 3D GLB） |
 | `skills/` | [pcb-timelapse](./skills/pcb-timelapse/) | AI 硬件/PCB 评测单列宽屏与多列全程延时视频生成 Skill（编辑部数据新闻风） |
 
 > 后续新增的硬件评测工程（PCB、结构/CAD、FPGA、嵌入式等）与开源评测工具 Skill 将按顶层目录持续归档。

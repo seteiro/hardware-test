@@ -1,0 +1,57 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,10.0.6*%
+%TF.CreationDate,2026-12-24T21:57:17+08:00*%
+%TF.ProjectId,xmas_pelican_bike_light,786d6173-5f70-4656-9c69-63616e5f6269,A*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Paste,Top*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 10.0.6) date 2026-12-24 21:57:17*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+G04 Aperture macros list*
+%AMRoundRect*
+0 Rectangle with rounded corners*
+0 $1 Rounding radius*
+0 $2 $3 $4 $5 $6 $7 $8 $9 X,Y pos of 4 corners*
+0 Add a 4 corners polygon primitive as box body*
+4,1,4,$2,$3,$4,$5,$6,$7,$8,$9,$2,$3,0*
+0 Add four circle primitives for the rounded corners*
+1,1,$1+$1,$2,$3*
+1,1,$1+$1,$4,$5*
+1,1,$1+$1,$6,$7*
+1,1,$1+$1,$8,$9*
+0 Add four rect primitives between the rounded corners*
+20,1,$1+$1,$2,$3,$4,$5,0*
+20,1,$1+$1,$4,$5,$6,$7,0*
+20,1,$1+$1,$6,$7,$8,$9,0*
+20,1,$1+$1,$8,$9,$2,$3,0*%
+G04 Aperture macros list end*
+%ADD10RoundRect,0.243750X-0.211330X-0.472142X0.274983X-0.438135X0.211330X0.472142X-0.274983X0.438135X0*%
+%ADD11RoundRect,0.243750X-0.243750X-0.456250X0.243750X-0.456250X0.243750X0.456250X-0.243750X0.456250X0*%
+%ADD12RoundRect,0.243750X0.175959X-0.486432X0.502160X-0.124149X-0.175959X0.486432X-0.502160X0.124149X0*%
+%ADD13RoundRect,0.243750X-0.019074X-0.516928X0.419088X-0.303222X0.019074X0.516928X-0.419088X0.303222X0*%
+G04 APERTURE END LIST*
+D10*
+%TO.C,D5*%
+X147065256Y-56170143D03*
+X148935688Y-56039349D03*
+%TD*%
+D11*
+%TO.C,D6*%
+X99662500Y-83800000D03*
+X101537500Y-83800000D03*
+%TD*%
+D12*
+%TO.C,D3*%
+X118417463Y-70924082D03*
+X119672083Y-69530686D03*
+%TD*%
+D13*
+%TO.C,D4*%
+X131307421Y-60762829D03*
+X132992659Y-59940883D03*
+%TD*%
+M02*
