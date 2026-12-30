@@ -1,0 +1,143 @@
+{
+  "project_name": "MY-MULTILAYER-PCB",
+  "repo_root": ".",
+  "duration_s": 56.0,
+  "chapters": [
+    {
+      "id": "01_outline",
+      "t0": 0.0,
+      "t1": 8.0,
+      "title": "01 // SUBSTRATE & BOARD OUTLINE",
+      "subtitle": "Board geometry and mounting foundation",
+      "rev": "REV 0.1",
+      "source_file": "build_board.py",
+      "extract_from": ["scripts/build_board.py"],
+      "keywords": ["board", "edge", "outline", "layer", "mm"],
+      "geometry_feed": "edge_cuts",
+      "target_lines": 60
+    },
+    {
+      "id": "02_stackup",
+      "t0": 8.0,
+      "t1": 18.0,
+      "title": "02 // MULTILAYER COPPER STACKUP",
+      "subtitle": "Symmetric signal, power, and ground planes",
+      "rev": "REV 0.2",
+      "source_file": "stackup_audit.py",
+      "extract_from": ["scripts/stackup_audit.py"],
+      "keywords": ["stack", "layer", "copper", "plane", "mirror"],
+      "geometry_feed": "stackup",
+      "target_lines": 75
+    },
+    {
+      "id": "03_routing",
+      "t0": 18.0,
+      "t1": 30.0,
+      "title": "03 // HIGH-SPEED COPPER ROUTING",
+      "subtitle": "Differential pairs and multi-rail distribution",
+      "rev": "REV 0.3 -> 0.4",
+      "source_file": "si_audit.py",
+      "extract_from": ["scripts/si_audit.py"],
+      "keywords": ["diff", "ohm", "loss", "trace", "route", "net"],
+      "geometry_feed": "segments",
+      "target_lines": 110
+    },
+    {
+      "id": "04_vias",
+      "t0": 30.0,
+      "t1": 38.0,
+      "title": "04 // VIA, VIPPO & BACKDRILL MATRIX",
+      "subtitle": "Return-path stitching and stub control",
+      "rev": "REV 0.5",
+      "source_file": "via_fixes.py",
+      "extract_from": ["scripts/via_fixes.py"],
+      "keywords": ["via", "drill", "stub", "backdrill", "vippo"],
+      "geometry_feed": "vias",
+      "target_lines": 80
+    },
+    {
+      "id": "05_smt",
+      "t0": 38.0,
+      "t1": 47.0,
+      "title": "05 // LAMINATION & SMT PLACEMENT",
+      "subtitle": "Footprint population and zero-waiver DRC",
+      "rev": "REV 0.6",
+      "source_file": "drc_check.py",
+      "extract_from": ["scripts/drc_check.py"],
+      "keywords": ["fp", "pad", "drc", "place", "net"],
+      "geometry_feed": "footprints",
+      "target_lines": 90
+    },
+    {
+      "id": "06_mech",
+      "t0": 47.0,
+      "t1": 56.0,
+      "title": "06 // 3D MECHANICAL ASSEMBLY",
+      "subtitle": "Thermal hardware and 3D clearance audit",
+      "rev": "REV 0.6 FINAL",
+      "source_file": "build_mech.py",
+      "extract_from": ["mech/build_mech.py"],
+      "keywords": ["cooler", "sink", "bracket", "clear", "glb", "mesh"],
+      "geometry_feed": "none",
+      "target_lines": 75
+    }
+  ],
+  "subagents": [
+    {
+      "id": "si",
+      "badge": "REDTEAM · SI",
+      "file": "si_audit.py",
+      "accent": "#49eeff",
+      "spawn_t": 5.5,
+      "fail_window": [21.5, 29.9],
+      "patch_window": [30.0, 35.8],
+      "pass_t": 35.8,
+      "anchor_mm": [34.0, 34.0],
+      "layer_idx": 2,
+      "extract_from": ["scripts/si_audit.py"],
+      "keywords": ["diff", "ohm", "loss", "skew", "via"]
+    },
+    {
+      "id": "pi",
+      "badge": "REDTEAM · PI",
+      "file": "pi_pdn.py",
+      "accent": "#ffb85c",
+      "spawn_t": 8.8,
+      "fail_window": [22.8, 29.9],
+      "patch_window": [30.0, 36.4],
+      "pass_t": 36.4,
+      "anchor_mm": [140.0, 30.0],
+      "layer_idx": 3,
+      "extract_from": ["scripts/pi_pdn.py"],
+      "keywords": ["pdn", "drop", "vcc", "cap", "imp"]
+    },
+    {
+      "id": "dfm",
+      "badge": "REDTEAM · DFM",
+      "file": "dfm_audit.py",
+      "accent": "#5cf2c2",
+      "spawn_t": 4.0,
+      "fail_window": [24.0, 29.9],
+      "patch_window": [30.0, 37.2],
+      "pass_t": 37.2,
+      "anchor_mm": [80.0, 48.0],
+      "layer_idx": 9,
+      "extract_from": ["scripts/dfm_audit.py"],
+      "keywords": ["copper", "balance", "mirror", "drc", "erc"]
+    },
+    {
+      "id": "mech",
+      "badge": "SUBAGENT · MECH",
+      "file": "build_mech.py",
+      "accent": "#c896ff",
+      "spawn_t": 12.2,
+      "fail_window": [-1, -1],
+      "patch_window": [38.0, 45.8],
+      "pass_t": 45.8,
+      "anchor_mm": [150.0, 60.0],
+      "layer_idx": 0,
+      "extract_from": ["mech/build_mech.py"],
+      "keywords": ["cooler", "bracket", "clear", "collis", "mesh"]
+    }
+  ]
+}

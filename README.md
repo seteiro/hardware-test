@@ -16,8 +16,9 @@ Every PCB submission in this repository is independently generated from the same
 | :--- | :--- | :--- |
 | `pcb/` | [01-usb2hs-hub-4layer](./pcb/01-usb2hs-hub-4layer/) | Self-powered dual-port USB 2.0 High-Speed 4-layer hub (`HUB-2HS Rev A`, KiCad 10) |
 | `pcb/` | [02-xmas-pelican-bike-light](./pcb/02-xmas-pelican-bike-light/) | 2-layer ENIG art PCB ornament with USB-C, LDR light sensor & 6-LED holiday flasher (`DRC 0/0`, KiCad 10 + 3D GLB) |
-| `pcb/` | [03-nova-ax16-20l-pcie-accel](./pcb/03-nova-ax16-20l-pcie-accel/) | 20-layer HHHL PCIe Gen5 x16 accelerator PCB (`Rev 0.6`, 8,196 traces, 2,349 vias, 0 DRC / 0 collisions) + offline Three.js 3D code-growth visualizer |
+| `pcb/` | [03-nova-ax16-20l-pcie-accel](./pcb/03-nova-ax16-20l-pcie-accel/) | 20-layer HHHL PCIe Gen5 x16 accelerator PCB (complete `Rev 0.1–0.6` raw KiCad files, Python SI/PI/DFM/mech suite, Red-Team audits, Gerbers) + offline 5-terminal Multi-Agent 3D visualizer |
 | `skills/` | [pcb-timelapse](./skills/pcb-timelapse/) | Agent skill & headless toolchain for 1-, 2-, and 3-column KiCad PCB design timelapse videos (editorial data-journalism style) |
+| `skills/` | [pcb-3d-code-viz](./skills/pcb-3d-code-viz/) | Agent skill & CLI toolchain for 2–32 layer Three.js + GLSL 3D Multi-Agent "Code-to-Silicon" PCB visualizations & 1080p @ 60fps video capture |
 
 > Future hardware benchmark projects (PCB, CAD, FPGA, embedded, etc.) and open evaluation skills will continue to be archived under top-level directories.
 
@@ -40,8 +41,9 @@ Every PCB submission in this repository is independently generated from the same
 | :--- | :--- | :--- |
 | `pcb/` | [01-usb2hs-hub-4layer](./pcb/01-usb2hs-hub-4layer/) | 四层自供电双口 USB 2.0 High-Speed 集线器（HUB-2HS Rev A，KiCad 10） |
 | `pcb/` | [02-xmas-pelican-bike-light](./pcb/02-xmas-pelican-bike-light/) | 圣诞鹈鹕夜骑彩灯双层沉金艺术 PCB（USB-C + 光敏开关 + 6 LED 交替闪烁，KiCad 10 零违规 DRC + 完整制造文件与 3D GLB） |
-| `pcb/` | [03-nova-ax16-20l-pcie-accel](./pcb/03-nova-ax16-20l-pcie-accel/) | 20 层 HHHL PCIe Gen5 x16 加速卡 PCB（`Rev 0.6`，8,196 段走线、2,349 过孔、0 DRC / 0 碰撞）+ 纯离线 Three.js 3D 代码生长交互可视化 |
+| `pcb/` | [03-nova-ax16-20l-pcie-accel](./pcb/03-nova-ax16-20l-pcie-accel/) | 20 层 HHHL PCIe Gen5 x16 加速卡 PCB（完整 `Rev 0.1–0.6` 原始 KiCad 工程、SI/PI/DFM/结构脚本、红队审计与 Gerber）+ 5 屏多智能体纯离线 3D 代码生长可视化 |
 | `skills/` | [pcb-timelapse](./skills/pcb-timelapse/) | AI 硬件/PCB 评测单列宽屏与多列全程延时视频生成 Skill（编辑部数据新闻风） |
+| `skills/` | [pcb-3d-code-viz](./skills/pcb-3d-code-viz/) | 2～32 层 KiCad PCB「多智能体 3D 代码生长」交互可视化与 1080p 60fps 确定性成片录制 Skill |
 
 > 后续新增的硬件评测工程（PCB、结构/CAD、FPGA、嵌入式等）与开源评测工具 Skill 将按顶层目录持续归档。
 
