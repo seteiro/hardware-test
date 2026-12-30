@@ -1,7 +1,7 @@
 // Synchronized Public Domain Dvorak New World Symphony (4th mvt) BGM + subtle contact impulses.
 // No audio requests or AudioContext are made before a user gesture.
 export function createAudio(){
-  let ctx, bus, hum, shimmer, bgm, last=-1, prevLine='', enabled=false;
+  let ctx, bus, hum, shimmer, bgm, last=-1, prevLine='', lastTap=-1, enabled=false;
   const ramp=(node,v,tau=.026)=>node.gain.setTargetAtTime(v,ctx.currentTime,tau);
   function start(){
     const Audio=window.AudioContext||window.webkitAudioContext;
@@ -69,7 +69,7 @@ export function createAudio(){
         ramp(hum,t>=8 && t<40?.035:.012,.25);
         ramp(shimmer,t>=18 && t<30?.030+.015*Math.sin(11*t):.001,.11);
         if (t>last && last>=0 && t-last<.35) {
-          if(line!==prevLine) tap(3190,.12,.065);
+          if(line!==prevLine && t-lastTap>0.18) { tap(3190,.055,.045); lastTap=t; }
           if(t>=30 && t<38 && Math.floor(t*7)!==Math.floor(last*7)) tap(1820,.05,.035);
           for(const event of [40.45,48.9,50.26,50.91]) if(last<event && t>=event) {
             tap(380,.36,.16);tap(4100,.24,.05);tap(1260,.20,.08,.046);
