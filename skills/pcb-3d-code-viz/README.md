@@ -57,8 +57,13 @@ skills/pcb-3d-code-viz/
 ├── README.md                 # Bilingual guide (this file)
 ├── config.example.json       # Example multi-agent timeline & source extraction config
 ├── requirements.txt          # Minimal Python deps (playwright, numpy)
+├── template/                 # 100% standalone generic offline Three.js + GLSL 2–32L engine
+│   ├── index.html / styles.css
+│   ├── build_offline.py      # Packs any project into one double-click file:// offline.html
+│   ├── src/                  # pcb_scene, code_planes (STANDBY->LIVE->LOCKED), director, audio, glb_loader, main
+│   └── vendor/               # Bundled Three.js + OrbitControls (zero CDN)
 └── scripts/
-    ├── extract_pcb.py        # Universal 2-32 layer KiCad .kicad_pcb geometry extractor
+    ├── extract_pcb.py        # Universal 2-32 layer KiCad 7–10 .kicad_pcb geometry extractor
     ├── extract_streams.py    # AST-filtered Python/KiCad code & sub-agent stream builder
     ├── record_60fps.py       # Parallel Playwright + FFmpeg 1080p60 deterministic recorder
     └── verify_video.py       # Motion diff, black-frame, ffprobe & privacy QA verifier

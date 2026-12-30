@@ -57,9 +57,17 @@ Design principles for fluid motion:
 
 ## 4. Build / Customize the Offline 3D Viewer
 
-Start from the reference implementation in [`../../pcb/03-nova-ax16-20l-pcie-accel/viz-3d/`](../../pcb/03-nova-ax16-20l-pcie-accel/viz-3d/) (100% offline, zero external CDN dependencies):
-- Bundle Three.js and `OrbitControls.js` locally under `vendor/`.
-- Reuse a single offscreen `<canvas>` + `CanvasTexture` per terminal (`map.needsUpdate = true`) for smooth 60fps sub-pixel upward scrolling and a blinking typing caret `█` without per-frame texture allocation churn.
+Copy the self-contained generic [`template/`](template/) directory directly into `work/` (100% offline, zero external CDN dependencies, zero project-specific hardcoding — works for any 2-to-32-layer board out of the box):
+- Bundled Three.js + `OrbitControls.js` live under `template/vendor/`.
+- Single-pass chapter-synced terminals (`STANDBY → LIVE → LOCKED`) in `template/src/code_planes.js`: each sub-agent stays idle until its phase, streams once with 60fps sub-pixel scrolling and typing caret `█`, then locks cleanly on its verdict (never mindlessly looping!).
+- Bold kinetic alert/verdict banners (`chapter.banner = { level: "error"|"warn"|"pass", title, subtitle, t0, t1 }`) + optional top-right cost capsule (`timeline.meta.price_label`, hidden automatically if omitted) + optional 3D broken airwires (`data/forensics.json`) and optional mechanical `.glb` (`timeline.meta.mech_glb`).
+- Pack a zero-server single-file `offline.html` (works via `file://` double-click) with:
+
+```bash
+python3 work/build_offline.py --dir work --out work/offline.html
+```
+
+- Reference complex builds: 20-layer [`pcb/03-nova-ax16-20l-pcie-accel/viz-3d/`](../../pcb/03-nova-ax16-20l-pcie-accel/viz-3d/) and 4-layer forensic audit [`pcb/01-usb2hs-hub-4layer/kimi-k3.2-flash/viz-3d/`](../../pcb/01-usb2hs-hub-4layer/kimi-k3.2-flash/viz-3d/).
 - Expose a deterministic recording hook on `window`:
   - `?record=1` hides interactive controls and sets `preserveDrawingBuffer: true`.
   - `window.__novaViz.setTime(seconds)` deterministically renders any timestamp `t` (no `Date.now()` drift) and `window.__novaViz.getStats()` reports live counts and `invalidMatrices === 0`.

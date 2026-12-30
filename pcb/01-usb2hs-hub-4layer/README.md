@@ -22,7 +22,12 @@
 
 ### Kimi K3.2 Flash (MAX)
 - 工程文件：[hub.kicad_pcb](./kimi-k3.2-flash/hub.kicad_pcb)
+- **3D 法医交互可视化（单文件免服务器离线版）**：[`kimi-k3.2-flash/viz-3d/offline.html`](./kimi-k3.2-flash/viz-3d/offline.html)（基于本仓库 [`skills/pcb-3d-code-viz`](../../skills/pcb-3d-code-viz/) 构建，完整还原 6 条断连飞线 / `U1.15 & U1.29` 供电悬空 / P2 32.6% 平行率 / J1 镀槽过孔切入与 `$9.61 / ¥69.18` 实测账单）
 
 | 正面（Top） | 反面（Bottom） |
 | :---: | :---: |
 | ![Top](./kimi-k3.2-flash/top.png) | ![Bottom](./kimi-k3.2-flash/bottom.png) |
+
+| 3D 法医预览（第 5 章：6 条红色断连飞线 / U1 供电悬空） | 3D 终审判决（59 / 100 · `$9.61 / ¥69.18`） |
+| :---: | :---: |
+| ![3D Airwires](./kimi-k3.2-flash/viz-3d/previews/encoded_37.png) | ![3D Final](./kimi-k3.2-flash/viz-3d/previews/encoded_45.png) |
