@@ -16,8 +16,9 @@ async function json(url){
 }
 
 async function boot(){
-  const [data,timeline,assembly]=await Promise.all([
-    json('./data/pcb_20l.json'),json('./data/build_timeline.json'),loadGLB('./assets/nova_ax16_mech_rev06.glb')
+  const [data,timeline,subagentsData,assembly]=await Promise.all([
+    json('./data/pcb_20l.json'),json('./data/build_timeline.json'),
+    json('./data/subagents_stream.json'),loadGLB('./assets/nova_ax16_mech_rev06.glb')
   ]);
   const {duration_s:duration,chapters}=timeline;
   const renderer=new T.WebGLRenderer({canvas:$('stage'),alpha:true,antialias:true,
@@ -28,7 +29,7 @@ async function boot(){
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.075,300);
   const director=createDirector(scene,renderer,camera);
   const audio=createAudio(), geo=coordinates(data), board=createPCB(scene,data,geo);
-  const planes=createCodePlanes(scene,data.stackup,geo);
+  const planes=createCodePlanes(scene,data.stackup,geo,subagentsData.subagents);
   const dock=mountMechanics(assembly,geo);
   scene.add(assembly);
   const modes={code:true,mech:true,director:true,audio:false};
