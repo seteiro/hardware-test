@@ -1,0 +1,137 @@
+{
+  "duration_s": 56.0,
+  "chapters": [
+    {
+      "id": "01_outline",
+      "t0": 0.0,
+      "t1": 8.0,
+      "title": "01 // SUBSTRATE & PCIE GEN5 x16 GOLD FINGERS",
+      "subtitle": "167.65 × 68.90 × 1.60 mm HHHL · Megtron 6 (Dk 3.34 / Df 0.0037)",
+      "rev": "REV 0.1",
+      "hud": {
+        "layers": "1 / 20",
+        "traces": "0",
+        "vias": "0",
+        "parts": "0",
+        "drc": "INIT"
+      },
+      "code_lines": [
+        "# nova_ax16_20l.py — 20-Layer PCIe Gen5 x16 Accelerator",
+        "board = KiCadBoard(width_mm=167.65, height_mm=68.90, layers=20)",
+        "board.set_dielectric('Megtron6_R5775N', dk=3.34, df=0.0037)",
+        "board.cut_edge(hhhl_pcie_cem_outline, thickness_mm=1.60)",
+        "board.place_gold_fingers('J1', lanes=16, pitch_mm=1.0, bevel=30)",
+        "board.drill_mounting_holes(['H1','H2','H3','H4'], dia_mm=3.2)"
+      ]
+    },
+    {
+      "id": "02_stackup",
+      "t0": 8.0,
+      "t1": 18.0,
+      "title": "02 // 20-LAYER SYMMETRIC COPPER STACKUP",
+      "subtitle": "10 Signal + 10 Power/GND Planes · Max Mirror Imbalance 1.28%",
+      "rev": "REV 0.2",
+      "hud": {
+        "layers": "20 / 20",
+        "traces": "0",
+        "vias": "0",
+        "parts": "0",
+        "drc": "STACK OK"
+      },
+      "code_lines": [
+        "stack = SymmetricStackup(total_copper_um=346, core_pp_um=1234)",
+        "stack.add_planes(['In1.GND','In5.GND','In9.GND','In10.GND','In14.GND','In18.GND'])",
+        "stack.add_rails(VCCINT_0V85='In3', VDDQ_1V1='In7', P3V3='In12', P12V='In16')",
+        "stack.tune_stripline(target_diff_ohm=85.0, trace_w_mm=0.0889)",
+        "assert stack.mirror_copper_delta_pct() <= 1.28  # Rev02 DFM Gate"
+      ]
+    },
+    {
+      "id": "03_routing",
+      "t0": 18.0,
+      "t1": 30.0,
+      "title": "03 // 8,205 HIGH-SPEED COPPER TRACES",
+      "subtitle": "32 GT/s PCIe Gen5 · 4× DDR5-6400 · Dual 100G QSFP28 · 2,754 Nets",
+      "rev": "REV 0.3 → 0.4",
+      "hud": {
+        "layers": "20 / 20",
+        "traces": "8,205",
+        "vias": "0",
+        "parts": "0",
+        "drc": "SI 3.77dB"
+      },
+      "code_lines": [
+        "router.route_diff_bus('PCIE_TX[0:15]', 'PCIE_RX[0:15]', z_diff=85.0)",
+        "router.route_ddr5_channels(ch=4, skew_ps_max=5.0, layers=['In6','In8','In15'])",
+        "router.route_qsfp28_2x100g(lanes=8, layer='In11', il_16ghz_db=3.77)",
+        "router.add_i2c_mux('U17_PCA9540B', addr=0x70, ports=['QSFP1','QSFP2'])",
+        "router.pour_204w_pdn_polygons(vcore_60A=True, vddq_8A=True)"
+      ]
+    },
+    {
+      "id": "04_vias",
+      "t0": 30.0,
+      "t1": 38.0,
+      "title": "04 // 2,349 VIAS · 1,616 VIPPO · 102 BACKDRILLS",
+      "subtitle": "Controlled-Depth Backdrill (0.10 mm Stub) · 1.10 mm Anti-Pad",
+      "rev": "REV 0.5",
+      "hud": {
+        "layers": "20 / 20",
+        "traces": "8,205",
+        "vias": "2,349",
+        "parts": "0",
+        "drc": "VIPPO OK"
+      },
+      "code_lines": [
+        "vias.place_vippo_bga_fanout('U1_ASIC', count=1616, drill=0.20, pad=0.40)",
+        "vias.stitch_gnd_return_fences(spacing_mm=1.2, all_layers=True)",
+        "vias.apply_backdrill(nets='PCIE_GEN5_RX_TX', cuts=102, stub_max_mm=0.10)",
+        "vias.expand_antipad(dia_mm=1.10)  # 32 GT/s Eye Opening Verified"
+      ]
+    },
+    {
+      "id": "05_smt",
+      "t0": 38.0,
+      "t1": 47.0,
+      "title": "05 // LAMINATION & 524-COMPONENT SMT PLACEMENT",
+      "subtitle": "U1 ASIC · 4× DDR5 · 2× QSFP28 · 4-Phase VRM · 3-Way Red-Team 0 DRC",
+      "rev": "REV 0.6",
+      "hud": {
+        "layers": "LAMINATED",
+        "traces": "8,205",
+        "vias": "2,349",
+        "parts": "524",
+        "drc": "0 / 0 PASS"
+      },
+      "code_lines": [
+        "board.laminate_20_layers(final_thickness_mm=1.60)",
+        "smt.place_hero(['U1_ASIC_BGA','U2..U5_DDR5','J2_J3_QSFP28_100G'])",
+        "smt.place_vrm_and_seq(['U11..U14_4PH_VRM','U18_U19_SUPERVISOR','D5..D17_TVS'])",
+        "smt.populate_passives(total_refs=524, total_pads=2461)",
+        "assert kicad_drc(waivers=0) == 0 and redteam_si_pi_dfm() == 'PASS'"
+      ]
+    },
+    {
+      "id": "06_mech",
+      "t0": 47.0,
+      "t1": 56.0,
+      "title": "06 // CNC HEATSINK ASSEMBLY · NOVA-AX16 REV 0.6",
+      "subtitle": "Stepped Cooler + 9× TIM Pads + SUS304 Bracket · 1,572 Checks · 0 Collisions",
+      "rev": "REV 0.6 FINAL",
+      "hud": {
+        "layers": "20L ENIG",
+        "traces": "8,205",
+        "vias": "2,349",
+        "parts": "524",
+        "drc": "0 COLLISIONS"
+      },
+      "code_lines": [
+        "mech.mount('TIM_U1..U14', compression_pct=25)",
+        "mech.dock('S01_STEPPED_CNC_COOLER', mass_g=318.51, slots=2)",
+        "mech.fasten('B01_HHHL_SUS304_BRACKET', screws='M3_H1..H4')",
+        "assert clearance_audit(pairs=1572).volume_collisions == 0",
+        "# CODE DISSOLVED -> REAL 20-LAYER HARDWARE READY"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#040911">
+  <title>NOVA-AX16 / Code to Silicon</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="stage" aria-label="3D NOVA-AX16 PCB. Drag to orbit and scroll to zoom."></canvas>
+  <main id="hud" hidden>
+    <header>
+      <section class="headline">
+        <div class="brand">
+          <svg viewBox="0 0 45 20" aria-hidden="true" class="logo">
+            <path d="M0 20 10 0h6L6 20zm10 0L20 0h6L16 20zm10 0L30 0h6L26 20zm10 0L40 0h5L36 20z"/>
+          </svg>
+          NOVA-AX16 <span>//</span> <small>20-LAYER CODE-TO-SILICON</small>
+        </div>
+        <div class="title"><h1 id="chapter"></h1><span id="rev"></span></div>
+        <p id="subtitle"></p>
+      </section>
+      <dl aria-label="Live telemetry">
+        <div><dt>Layers</dt><dd id="layers"></dd></div>
+        <div><dt>Traces</dt><dd id="traces"></dd></div>
+        <div><dt>Vias</dt><dd id="vias"></dd></div>
+        <div><dt>Parts</dt><dd id="parts"></dd></div>
+        <div class="check"><dt>DRC</dt><dd id="drc"></dd></div>
+      </dl>
+    </header>
+    <div id="legend" hidden></div>
+    <section id="controls" aria-label="Playback and inspection" hidden>
+      <div class="transport">
+        <button id="play" title="Play / pause (Space)" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4 20 12 7 20Z"/></svg>
+        </button>
+        <output id="clock" for="seek"></output>
+        <div class="track"><input id="seek" type="range" min="0" max="56" step="any" value="0" aria-label="Show time in seconds"><div id="markers"></div></div>
+        <span id="duration">0:56</span>
+        <button id="hide" title="Hide controls (H)" aria-label="Hide controls">
+          <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
+        </button>
+      </div>
+      <div class="tools">
+        <nav aria-label="Chapters"></nav>
+        <div class="explode">
+          <label for="spread"><svg viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg> Explode</label>
+          <input id="spread" type="range" min="0" max="1" step=".001" aria-label="Exploded layer spacing">
+          <button id="auto" title="Return layer spacing to the timeline">Auto</button>
+        </div>
+        <div class="modes">
+          <button id="code" title="Code planes (C)" aria-label="Code planes">
+            <svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code</button>
+          <button id="mech" title="Mechanical assembly (M)" aria-label="Mechanical assembly">
+            <svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7 5l9 5"/></svg>Mech</button>
+          <button id="director" title="Director camera (D) • Drag the scene for free orbit" aria-label="Director camera">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg>Director</button>
+          <button id="audio" title="Sound effects (A)" aria-label="Audio">
+            <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="soundOn" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="soundOff" d="m16 10 5 5m0-5-5 5"/></svg>Audio</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="loading" role="status">Loading NOVA-AX16…</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
