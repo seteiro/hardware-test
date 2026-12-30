@@ -207,6 +207,58 @@ def load_backdrills(csv_path: Path | None, layer_map: dict[str, int]):
     return bd
 
 
+def iter_top_blocks(text: str, tag: str):
+    """Fast O(N) balanced-paren extractor for top-level (tag ...) blocks."""
+    needle = f"({tag}"
+    pos, n = 0, len(text)
+    while True:
+        idx = text.find(needle, pos)
+        if idx == -1:
+            break
+        # Require whitespace or start-of-file before '(' and whitespace after tag
+        after = idx + len(needle)
+        if (idx > 0 and text[idx - 1] not in "\n\t ") or (after < n and text[after] not in " \t\n"):
+            pos = idx + 1
+            continue
+        depth, i, in_str = 0, idx, False
+        while i < n:
+            ch = text[i]
+            if ch == '"' and (i == 0 or text[i - 1] != '\\'):
+                in_str = not in_str
+            elif not in_str:
+                if ch == '(':
+                    depth += 1
+                elif ch == ')':
+                    depth -= 1
+                    if depth == 0:
+                        i += 1
+                        break
+            i += 1
+        yield text[idx:i]
+        pos = i
+
+
+def sample_arc(sx, sy, mx, my, ex, ey, steps=6):
+    """Approximate KiCad 3-point gr_arc as short line segments."""
+    ax, ay, bx, by, cx, cy = sx, sy, mx, my, ex, ey
+    d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(d) < 1e-6:
+        return [[sx, sy, ex, ey]]
+    ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / d
+    uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / d
+    import math
+    r = math.hypot(ax - ux, ay - uy)
+    a0 = math.atan2(ay - uy, ax - ux)
+    am = math.atan2(by - uy, bx - ux)
+    a1 = math.atan2(cy - uy, cx - ux)
+    def norm(a): return (a + 2 * math.pi) % (2 * math.pi)
+    d_ccw = norm(a1 - a0)
+    dm_ccw = norm(am - a0)
+    sweep = d_ccw if dm_ccw <= d_ccw else d_ccw - 2 * math.pi
+    pts = [(ux + r * math.cos(a0 + sweep * k / steps), uy + r * math.sin(a0 + sweep * k / steps)) for k in range(steps + 1)]
+    return [[round(pts[k][0], 3), round(pts[k][1], 3), round(pts[k + 1][0], 3), round(pts[k + 1][1], 3)] for k in range(steps)]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Extract real KiCad PCB geometry for 3D code-to-silicon visualization")
     ap.add_argument("--pcb", required=True, type=Path, help="Input .kicad_pcb file")
@@ -225,14 +277,23 @@ def main():
     for nm in re.finditer(r'\(net\s+(\d+)\s+"([^"]*)"\)', text):
         net_names[int(nm.group(1))] = nm.group(2)
 
-    # Parse Edge.Cuts outline segments
+    # Parse Edge.Cuts outline segments & arcs in O(N) time
     edge_segs = []
-    for gm in re.finditer(
-        r'\(gr_line\s+\(start\s+([-\d.]+)\s+([-\d.]+)\)\s+\(end\s+([-\d.]+)\s+([-\d.]+)\).*?\(layer\s+"Edge\.Cuts"\)',
-        text,
-        flags=re.S,
-    ):
-        edge_segs.append([round(float(g), 3) for g in gm.groups()])
+    for blk in iter_top_blocks(text, "gr_line"):
+        if '"Edge.Cuts"' not in blk:
+            continue
+        ms = re.search(r'\(start\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        me = re.search(r'\(end\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        if ms and me:
+            edge_segs.append([round(float(ms.group(1)), 3), round(float(ms.group(2)), 3), round(float(me.group(1)), 3), round(float(me.group(2)), 3)])
+    for blk in iter_top_blocks(text, "gr_arc"):
+        if '"Edge.Cuts"' not in blk:
+            continue
+        ms = re.search(r'\(start\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        mm = re.search(r'\(mid\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        me = re.search(r'\(end\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        if ms and mm and me:
+            edge_segs.extend(sample_arc(float(ms.group(1)), float(ms.group(2)), float(mm.group(1)), float(mm.group(2)), float(me.group(1)), float(me.group(2))))
 
     # Normalize board origin to (0, 0)
     if edge_segs:
@@ -246,40 +307,46 @@ def main():
     bw, bh = round(max_x - min_x, 3), round(max_y - min_y, 3)
     norm_edges = [[round(s[0] - min_x, 3), round(s[1] - min_y, 3), round(s[2] - min_x, 3), round(s[3] - min_y, 3)] for s in edge_segs]
 
-    # Parse routed copper segments
+    # Parse routed copper segments in O(N) time
     segments = []
     routed_nets = set()
-    for sm in re.finditer(
-        r'\(segment\s+\(start\s+([-\d.]+)\s+([-\d.]+)\)\s+\(end\s+([-\d.]+)\s+([-\d.]+)\)\s+\(width\s+([-\d.]+)\)\s+\(layer\s+"([^"]+)"\)\s+\(net\s+(\d+)\)',
-        text,
-    ):
-        x1, y1, x2, y2, w = map(float, sm.groups()[:5])
-        lname, nid = sm.group(6), int(sm.group(7))
+    for blk in iter_top_blocks(text, "segment"):
+        ms = re.search(r'\(start\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        me = re.search(r'\(end\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        mw = re.search(r'\(width\s+([-\d.]+)\)', blk)
+        ml = re.search(r'\(layer\s+"([^"]+)"\)', blk)
+        mn = re.search(r'\(net\s+(?:"([^"]*)"|(\d+))\)', blk)
+        if not (ms and me and mw and ml and mn):
+            continue
+        lname = ml.group(1)
+        nname = mn.group(1) if mn.group(1) is not None else net_names.get(int(mn.group(2)), "")
         if lname not in layer_to_idx:
             continue
-        routed_nets.add(nid)
-        cat = classify_net(net_names.get(nid, ""))
+        routed_nets.add(nname)
+        cat = classify_net(nname)
         segments.append([
-            round(x1 - min_x, 2), round(y1 - min_y, 2),
-            round(x2 - min_x, 2), round(y2 - min_y, 2),
-            round(w, 3), layer_to_idx[lname], cat,
+            round(float(ms.group(1)) - min_x, 2), round(float(ms.group(2)) - min_y, 2),
+            round(float(me.group(1)) - min_x, 2), round(float(me.group(2)) - min_y, 2),
+            round(float(mw.group(1)), 3), layer_to_idx[lname], cat,
         ])
 
-    # Parse vias + optional VIPPO & backdrill tags
+    # Parse vias + optional VIPPO & backdrill tags in O(N) time
     vippo_pts = load_xy_set(args.vippo)
     bd_map = load_backdrills(args.backdrill, layer_to_idx)
     vias = []
-    for vm in re.finditer(
-        r'\(via\b.*?\(at\s+([-\d.]+)\s+([-\d.]+)\).*?\(size\s+([-\d.]+)\).*?\(drill\s+([-\d.]+)\).*?\(net\s+(\d+)\)',
-        text,
-        flags=re.S,
-    ):
-        vx, vy, sz, dr = map(float, vm.groups()[:4])
-        nid = int(vm.group(5))
+    for blk in iter_top_blocks(text, "via"):
+        ma = re.search(r'\(at\s+([-\d.]+)\s+([-\d.]+)\)', blk)
+        ms = re.search(r'\(size\s+([-\d.]+)\)', blk)
+        md = re.search(r'\(drill\s+([-\d.]+)\)', blk)
+        mn = re.search(r'\(net\s+(?:"([^"]*)"|(\d+))\)', blk)
+        if not (ma and ms and md and mn):
+            continue
+        vx, vy, sz, dr = float(ma.group(1)), float(ma.group(2)), float(ms.group(1)), float(md.group(1))
+        nname = mn.group(1) if mn.group(1) is not None else net_names.get(int(mn.group(2)), "")
         key = (round(vx, 2), round(vy, 2))
         is_vippo = 1 if key in vippo_pts else 0
         bd_stop = bd_map.get(key, -1)
-        cat = classify_net(net_names.get(nid, ""))
+        cat = classify_net(nname)
         vias.append([round(vx - min_x, 2), round(vy - min_y, 2), round(sz, 3), round(dr, 3), cat, is_vippo, bd_stop])
 
     # Parse footprints & shift to normalized origin
